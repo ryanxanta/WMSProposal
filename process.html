@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS Complete Process Flow with Stock Take Functions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            padding: 40px 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        /* Unified button styles to match index.html */
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        .btn-success { background: #27ae60; }
+        .btn-warning { background: #f39c12; }
+        .btn-purple { background: #9b59b6; }
+        
+        .process-section {
+            background: white;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .process-section:hover {
+            transform: translateY(-5px);
+        }
+        
+        .section-header {
+            background: linear-gradient(45deg, #2c3e50, #34495e);
+            color: white;
+            padding: 25px 30px;
+            font-size: 1.8em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stocktake-header {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .section-content {
+            padding: 40px;
+        }
+        
+        .process-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .process-step {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .process-step:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+            border-color: #3498db;
+        }
+        
+        .stocktake-step {
+            background: linear-gradient(135deg, #f3e5f5, #e8d5ea);
+            border-color: #9b59b6;
+        }
+        
+        .stocktake-step:hover {
+            border-color: #8e44ad;
+            box-shadow: 0 15px 30px rgba(155, 89, 182, 0.3);
+        }
+        
+        .step-number {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin: 0 auto 20px auto;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .stocktake-number {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+        }
+        
+        .step-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .step-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .step-description {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .step-details {
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 0.9em;
+            color: #2c3e50;
+        }
+        
+        .stocktake-details {
+            background: rgba(155, 89, 182, 0.1);
+        }
+        
+        .integration-flow {
+            background: linear-gradient(135deg, #e8f5e8, #f0f8f0);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            border-left: 5px solid #27ae60;
+        }
+        
+        .stocktake-integration {
+            background: linear-gradient(135deg, #f3e5f5, #faf0fb);
+            border-left: 5px solid #9b59b6;
+        }
+        
+        .integration-title {
+            font-size: 1.5em;
+            color: #27ae60;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .stocktake-title {
+            color: #9b59b6;
+        }
+        
+        .data-flow {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: center;
+            margin: 20px 0;
+        }
+        
+        .data-box {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .data-box:hover {
+            transform: scale(1.05);
+        }
+        
+        .data-arrow {
+            font-size: 2em;
+            color: #27ae60;
+            text-align: center;
+        }
+        
+        .stocktake-arrow {
+            color: #9b59b6;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .benefit-card {
+            background: linear-gradient(135deg, #fff, #f8f9fa);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .benefit-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            color: #3498db;
+        }
+        
+        .stocktake-icon {
+            color: #9b59b6;
+        }
+        
+        .workflow-diagram {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #fff);
+            border-radius: 12px;
+            border-left: 4px solid #3498db;
+            transition: all 0.3s ease;
+        }
+        
+        .workflow-step:hover {
+            background: linear-gradient(135deg, #e3f2fd, #f8f9fa);
+            transform: translateX(10px);
+        }
+        
+        .stocktake-workflow {
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .stocktake-workflow:hover {
+            background: linear-gradient(135deg, #f3e5f5, #f8f9fa);
+        }
+        
+        .workflow-icon {
+            font-size: 2.5em;
+            margin-right: 25px;
+            min-width: 80px;
+            text-align: center;
+        }
+        
+        .workflow-content h4 {
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.2em;
+        }
+        
+        .workflow-content p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .workflow-tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .workflow-tag {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        
+        .stocktake-tag {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #3498db, #27ae60);
+            transform: translateX(-50%);
+        }
+        
+        .stocktake-timeline::before {
+            background: linear-gradient(to bottom, #9b59b6, #8e44ad);
+        }
+        
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .timeline-item:nth-child(odd) {
+            flex-direction: row;
+        }
+        
+        .timeline-item:nth-child(even) {
+            flex-direction: row-reverse;
+        }
+        
+        .timeline-content {
+            flex: 1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 0 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        
+        .timeline-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5em;
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+            z-index: 2;
+        }
+        
+        .stocktake-icon-bg {
+            background: linear-gradient(45deg, #9b59b6, #8e44ad);
+            box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4);
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border-radius: 20px;
+            padding: 50px;
+            text-align: center;
+            margin-top: 50px;
+        }
+        
+        .cta-button {
+            background: linear-gradient(45deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .cta-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(231, 76, 60, 0.4);
+        }
+        
+        @media (max-width: 768px) {
+            .process-flow {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-flow {
+                grid-template-columns: 1fr;
+            }
+            
+            .timeline::before {
+                left: 30px;
+            }
+            
+            .timeline-item {
+                flex-direction: row !important;
+            }
+            
+            .timeline-content {
+                margin-left: 70px;
+                margin-right: 0;
+            }
+            
+            .timeline-icon {
+                position: absolute;
+                left: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏭 Complete Warehouse Management System</h1>
+            <p>End-to-End WMS Solution: From Purchase Order to Customer Delivery with Advanced Features</p>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-purple" onclick="window.location.href='index.html'">🏠 Back to Main Page</button>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div class="process-section">
+            <div class="section-header">
+                <span>🎯</span>
+                <span>System Overview & Enhanced WMS Benefits</span>
+            </div>
+            <div class="section-content">
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">📱</div>
+                        <h3>Mobile-First Design</h3>
+                        <p>Warehouse staff use mobile devices for all core operations: receiving, putaway, picking, packing, and shipping</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🔄</div>
+                        <h3>Real-Time Integration</h3>
+                        <p>Seamless connection with SQL Accounting for PO, GRN, SO, DO, and invoice posting</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">📦</div>
+                        <h3>Inventory Control</h3>
+                        <p>Location management, barcode validation, lot/batch tracking, and real-time inventory visibility</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">📈</div>
+                        <h3>Operational Analytics</h3>
+                        <p>Throughput, picking performance, order fulfillment lead time, and SLA monitoring</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">🎯</div>
+                        <h3>Accuracy by Design</h3>
+                        <p>Mandatory barcode scanning, guided workflows, exception handling, and approvals</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon stocktake-icon">📊</div>
+                        <h3>Advanced Stock Take (Module)</h3>
+                        <p>Full, zone, and cycle counting with variance control — available as a supporting module</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Complete Process Flow -->
+        <div class="process-section">
+            <div class="section-header">
+                <span>📋</span>
+                <span>Complete Process Flow Timeline</span>
+            </div>
+            <div class="section-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📝</div>
+                        <div class="timeline-content">
+                            <h4>1. Purchase Order Creation (SQL Accounting)</h4>
+                            <p>Purchase orders are created in your existing SQL Accounting system with supplier details, expected items, and delivery schedules.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">SQL Integration</span>
+                                <span class="workflow-tag">Auto-Import</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">🚛</div>
+                        <div class="timeline-content">
+                            <h4>2. Supplier Delivery Arrival</h4>
+                            <p>When suppliers arrive with goods, warehouse staff receive notification and prepare for goods receipt process using mobile devices.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Mobile Alert</span>
+                                <span class="workflow-tag">Real-Time</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📱</div>
+                        <div class="timeline-content">
+                            <h4>3. Mobile Goods Receipt (GRN)</h4>
+                            <p>Staff use mobile app to scan delivery order, match with PO, and scan each item's barcode. Items are temporarily stored in loading bay.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Barcode Scanning</span>
+                                <span class="workflow-tag">Validation</span>
+                                <span class="workflow-tag">Loading Bay</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📍</div>
+                        <div class="timeline-content">
+                            <h4>4. Location Assignment & Storage</h4>
+                            <p>Items are transferred from loading bay to designated storage locations. Staff scan both item and location barcodes for accurate placement.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Location Scanning</span>
+                                <span class="workflow-tag">Inventory Update</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">💼</div>
+                        <div class="timeline-content">
+                            <h4>5. Automatic GRN Posting</h4>
+                            <p>Completed GRN is automatically posted to SQL Accounting system, updating purchase records and inventory valuation.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Auto-Posting</span>
+                                <span class="workflow-tag">Financial Update</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📋</div>
+                        <div class="timeline-content">
+                            <h4>6. Sales Order Processing</h4>
+                            <p>When customer orders arrive in SQL Accounting, delivery information is imported into WMS for picking list generation.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Order Import</span>
+                                <span class="workflow-tag">Pick List</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">🎯</div>
+                        <div class="timeline-content">
+                            <h4>7. Mobile Picking Process</h4>
+                            <p>Staff receive picking lists on mobile devices, scan item and location barcodes, and confirm quantities. System ensures all items are scanned before completion.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Guided Picking</span>
+                                <span class="workflow-tag">Validation Required</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📦</div>
+                        <div class="timeline-content">
+                            <h4>8. Shipping & Delivery Confirmation</h4>
+                            <p>Picked items move to shipping area. Delivery confirmation updates inventory levels and triggers automatic invoice generation in SQL Accounting.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Shipping Update</span>
+                                <span class="workflow-tag">Invoice Trigger</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Take Process Flow -->
+        <div class="process-section">
+            <div class="section-header stocktake-header">
+                <span>📊</span>
+                <span>Comprehensive Stock Take Process Flow</span>
+            </div>
+            <div class="section-content">
+                <div class="timeline stocktake-timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">📋</div>
+                        <div class="timeline-content">
+                            <h4>1. Stock Take Planning & Scheduling</h4>
+                            <p>Define count parameters, select zones/areas, configure count types (full warehouse, zone-based, cycle count, ABC analysis), and set freeze periods for stock movements.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Planning</span>
+                                <span class="workflow-tag stocktake-tag">Zone Selection</span>
+                                <span class="workflow-tag stocktake-tag">Stock Freeze</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">🎯</div>
+                        <div class="timeline-content">
+                            <h4>2. Count Session Creation</h4>
+                            <p>Create stock take sessions with specific parameters, assign counting teams, generate expected stock lists, and distribute mobile counting assignments.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Session Setup</span>
+                                <span class="workflow-tag stocktake-tag">Team Assignment</span>
+                                <span class="workflow-tag stocktake-tag">Mobile Distribution</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">📱</div>
+                        <div class="timeline-content">
+                            <h4>3. Mobile Stock Counting</h4>
+                            <p>Staff use mobile devices to scan location barcodes, scan item barcodes, and input counted quantities. System validates scans and tracks progress in real-time.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Mobile Scanning</span>
+                                <span class="workflow-tag stocktake-tag">Real-time Validation</span>
+                                <span class="workflow-tag stocktake-tag">Progress Tracking</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">⚖️</div>
+                        <div class="timeline-content">
+                            <h4>4. Variance Detection & Analysis</h4>
+                            <p>System automatically compares counted quantities with system records, identifies variances, categorizes discrepancies, and flags items for review.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Auto Comparison</span>
+                                <span class="workflow-tag stocktake-tag">Variance Analysis</span>
+                                <span class="workflow-tag stocktake-tag">Review Flagging</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">🔍</div>
+                        <div class="timeline-content">
+                            <h4>5. Variance Review & Approval</h4>
+                            <p>Supervisors review significant variances, approve or request recounts, investigate discrepancies, and document reasons for variances.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Supervisor Review</span>
+                                <span class="workflow-tag stocktake-tag">Recount Options</span>
+                                <span class="workflow-tag stocktake-tag">Documentation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">✅</div>
+                        <div class="timeline-content">
+                            <h4>6. Count Finalization & Posting</h4>
+                            <p>Finalize count sessions, generate stock adjustment documents, post adjustments to SQL Accounting system, and update inventory records.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Session Finalization</span>
+                                <span class="workflow-tag stocktake-tag">Auto Adjustments</span>
+                                <span class="workflow-tag stocktake-tag">SQL Integration</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">📈</div>
+                        <div class="timeline-content">
+                            <h4>7. Analytics & Reporting</h4>
+                            <p>Generate comprehensive reports, analyze accuracy trends, identify problematic items/locations, and provide insights for process improvement.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Comprehensive Reports</span>
+                                <span class="workflow-tag stocktake-tag">Trend Analysis</span>
+                                <span class="workflow-tag stocktake-tag">Process Improvement</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Take Types & Methods -->
+        <div class="process-section">
+            <div class="section-header stocktake-header">
+                <span>🔄</span>
+                <span>Stock Take Types & Methodologies</span>
+            </div>
+            <div class="section-content">
+                <div class="process-flow">
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">1</div>
+                        <div class="step-icon">🏢</div>
+                        <div class="step-title">Full Warehouse Count</div>
+                        <div class="step-description">
+                            Complete physical count of all items in the warehouse. Typically performed annually or during year-end.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Features:</strong><br>
+                            • All locations included<br>
+                            • Stock movements frozen<br>
+                            • Comprehensive variance analysis<br>
+                            • Full audit trail generation
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">2</div>
+                        <div class="step-icon">📍</div>
+                        <div class="step-title">Zone-Based Counting</div>
+                        <div class="step-description">
+                            Count specific warehouse zones or areas. Allows for targeted counting while maintaining operations in other areas.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Benefits:</strong><br>
+                            • Minimal operational disruption<br>
+                            • Focused accuracy improvement<br>
+                            • Resource optimization<br>
+                            • Flexible scheduling
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">3</div>
+                        <div class="step-icon">🔄</div>
+                        <div class="step-title">Cycle Counting</div>
+                        <div class="step-description">
+                            Regular, recurring counts of specific items or locations based on predefined schedules and criteria.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Schedule Options:</strong><br>
+                            • Daily cycle counts<br>
+                            • Weekly rotation<br>
+                            • Monthly comprehensive<br>
+                            • Velocity-based counting
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">4</div>
+                        <div class="step-icon">📊</div>
+                        <div class="step-title">ABC Analysis Counting</div>
+                        <div class="step-description">
+                            Count frequency based on item importance: A items (high value) counted more frequently than C items (low value).
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Count Frequency:</strong><br>
+                            • A Items: Monthly counts<br>
+                            • B Items: Quarterly counts<br>
+                            • C Items: Semi-annual counts<br>
+                            • Automated scheduling
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Take Technology & Features -->
+        <div class="process-section">
+            <div class="section-header stocktake-header">
+                <span>📱</span>
+                <span>Advanced Stock Take Technology Features</span>
+            </div>
+            <div class="section-content">
+                <div class="workflow-diagram">
+                    <h3 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Mobile Stock Take Features</h3>
+                    
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">📷</div>
+                        <div class="workflow-content">
+                            <h4>Dual Barcode Scanning</h4>
+                            <p>Mandatory scanning of both location and item barcodes ensures accurate positioning and item identification during counts.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Location Verification</span>
+                                <span class="workflow-tag stocktake-tag">Item Validation</span>
+                                <span class="workflow-tag stocktake-tag">Error Prevention</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">📱</div>
+                        <div class="workflow-content">
+                            <h4>Offline Capability</h4>
+                            <p>Mobile app works without internet connection, synchronizing data when connection is restored. Essential for large warehouses.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Offline Mode</span>
+                                <span class="workflow-tag stocktake-tag">Auto Sync</span>
+                                <span class="workflow-tag stocktake-tag">Reliability</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">⚡</div>
+                        <div class="workflow-content">
+                            <h4>Real-Time Variance Detection</h4>
+                            <p>Immediate flagging of significant variances during counting process allows for instant recounts and verification.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Instant Alerts</span>
+                                <span class="workflow-tag stocktake-tag">Immediate Recount</span>
+                                <span class="workflow-tag stocktake-tag">Quality Control</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">👥</div>
+                        <div class="workflow-content">
+                            <h4>Multi-User Coordination</h4>
+                            <p>Multiple counting teams can work simultaneously with automatic assignment distribution and progress coordination.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Team Coordination</span>
+                                <span class="workflow-tag stocktake-tag">Work Distribution</span>
+                                <span class="workflow-tag stocktake-tag">Progress Monitoring</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">🔒</div>
+                        <div class="workflow-content">
+                            <h4>Audit Trail & Compliance</h4>
+                            <p>Complete logging of all count activities, user actions, timestamps, and changes for regulatory compliance and auditing.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Complete Logging</span>
+                                <span class="workflow-tag stocktake-tag">Regulatory Compliance</span>
+                                <span class="workflow-tag stocktake-tag">Audit Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Take Integration with SQL Accounting -->
+        <div class="process-section">
+            <div class="section-header stocktake-header">
+                <span>🔗</span>
+                <span>Stock Take Integration with SQL Accounting</span>
+            </div>
+            <div class="section-content">
+                <div class="integration-flow stocktake-integration">
+                    <div class="integration-title stocktake-title">
+                        <span>💼</span>
+                        <span>Automated Stock Adjustment Integration</span>
+                    </div>
+                    
+                    <div class="data-flow">
+                        <div class="data-box">
+                            <h4>📊 From WMS Stock Take</h4>
+                            <ul style="text-align: left; margin-top: 15px;">
+                                <li>Counted Quantities</li>
+                                <li>System Quantities</li>
+                                <li>Calculated Variances</li>
+                                <li>Approved Adjustments</li>
+                                <li>Count Session Details</li>
+                                <li>Audit Trail Data</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="data-arrow stocktake-arrow">⬌</div>
+                        
+                        <div class="data-box">
+                            <h4>💰 To SQL Accounting</h4>
+                            <ul style="text-align: left; margin-top: 15px;">
+                                <li>Stock Adjustment Entries</li>
+                                <li>Inventory Valuation Updates</li>
+                                <li>Cost of Goods Adjustments</li>
+                                <li>Variance Account Postings</li>
+                                <li>Audit Documentation</li>
+                                <li>Financial Impact Reports</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="workflow-diagram">
+                    <h3 style="text-align: center; margin-bottom: 30px; color: #2c3e50;">Stock Adjustment Posting Process</h3>
+                    
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">⚖️</div>
+                        <div class="workflow-content">
+                            <h4>Variance Calculation & Validation</h4>
+                            <p>System automatically calculates variances and validates adjustments before posting to accounting system.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Auto Calculation</span>
+                                <span class="workflow-tag stocktake-tag">Validation Rules</span>
+                                <span class="workflow-tag stocktake-tag">Approval Workflow</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">💰</div>
+                        <div class="workflow-content">
+                            <h4>Financial Impact Assessment</h4>
+                            <p>Calculate financial impact of adjustments including cost implications and variance analysis for management reporting.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Cost Analysis</span>
+                                <span class="workflow-tag stocktake-tag">Financial Impact</span>
+                                <span class="workflow-tag stocktake-tag">Management Reports</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">📝</div>
+                        <div class="workflow-content">
+                            <h4>Automated Journal Entry Creation</h4>
+                            <p>Generate and post journal entries to SQL Accounting automatically, updating inventory values and variance accounts.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Auto Journal Entries</span>
+                                <span class="workflow-tag stocktake-tag">Account Updates</span>
+                                <span class="workflow-tag stocktake-tag">Real-time Posting</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="workflow-step stocktake-workflow">
+                        <div class="workflow-icon">📊</div>
+                        <div class="workflow-content">
+                            <h4>Reconciliation & Reporting</h4>
+                            <p>Automatic reconciliation between WMS and accounting system with comprehensive variance and adjustment reporting.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Auto Reconciliation</span>
+                                <span class="workflow-tag stocktake-tag">Variance Reports</span>
+                                <span class="workflow-tag stocktake-tag">System Integrity</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Take Analytics & Performance -->
+        <div class="process-section">
+            <div class="section-header stocktake-header">
+                <span>📈</span>
+                <span>Stock Take Analytics & Performance Management</span>
+            </div>
+            <div class="section-content">
+                <div class="process-flow">
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">1</div>
+                        <div class="step-icon">🎯</div>
+                        <div class="step-title">Accuracy Tracking</div>
+                        <div class="step-description">
+                            Monitor counting accuracy by user, zone, item category, and time period to identify improvement opportunities.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Metrics Tracked:</strong><br>
+                            • User accuracy rates<br>
+                            • Zone performance<br>
+                            • Item category analysis<br>
+                            • Trend identification
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">2</div>
+                        <div class="step-icon">⏱️</div>
+                        <div class="step-title">Efficiency Monitoring</div>
+                        <div class="step-description">
+                            Track counting speed, completion times, and resource utilization to optimize stock take operations.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Performance Indicators:</strong><br>
+                            • Items per hour per user<br>
+                            • Session completion time<br>
+                            • Resource utilization<br>
+                            • Productivity trends
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">3</div>
+                        <div class="step-icon">📊</div>
+                        <div class="step-title">Variance Analysis</div>
+                        <div class="step-description">
+                            Analyze variance patterns, identify root causes, and implement corrective actions to improve inventory accuracy.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Analysis Features:</strong><br>
+                            • Variance pattern identification<br>
+                            • Root cause analysis<br>
+                            • Corrective action tracking<br>
+                            • Prevention strategies
+                        </div>
+                    </div>
+
+                    <div class="process-step stocktake-step">
+                        <div class="step-number stocktake-number">4</div>
+                        <div class="step-icon">🏆</div>
+                        <div class="step-title">Continuous Improvement</div>
+                        <div class="step-description">
+                            Use analytics to drive continuous improvement in counting processes, training needs, and operational efficiency.
+                        </div>
+                        <div class="step-details stocktake-details">
+                            <strong>Improvement Areas:</strong><br>
+                            • Process optimization<br>
+                            • Training recommendations<br>
+                            • Technology enhancements<br>
+                            • Best practice sharing
+                        </div>
+                    </div>
+                </div>
+
+                <div class="integration-flow stocktake-integration" style="margin-top: 40px;">
+                    <div class="integration-title stocktake-title">
+                        <span>📊</span>
+                        <span>Key Performance Indicators (KPIs)</span>
+                    </div>
+                    
+                    <div class="workflow-diagram">
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 30px;">
+                            <div class="data-box" style="text-align: center; border-left: 4px solid #9b59b6;">
+                                <div style="font-size: 2em; color: #9b59b6; margin-bottom: 10px;">🎯</div>
+                                <div style="font-size: 1.8em; font-weight: 600; color: #9b59b6;">96.8%</div>
+                                <div style="color: #666; font-size: 0.9em;">Average Accuracy Rate</div>
+                                <div style="color: #28a745; font-size: 0.8em; margin-top: 5px;">Target: >80%</div>
+                            </div>
+                            <div class="data-box" style="text-align: center; border-left: 4px solid #17a2b8;">
+                                <div style="font-size: 2em; color: #17a2b8; margin-bottom: 10px;">⏱️</div>
+                                <div style="font-size: 1.8em; font-weight: 600; color: #17a2b8;">2.3</div>
+                                <div style="color: #666; font-size: 0.9em;">Days per Full Count</div>
+                                <div style="color: #28a745; font-size: 0.8em; margin-top: 5px;">Target: <3 days</div>
+                            </div>
+                            <div class="data-box" style="text-align: center; border-left: 4px solid #28a745;">
+                                <div style="font-size: 2em; color: #28a745; margin-bottom: 10px;">📈</div>
+                                <div style="font-size: 1.8em; font-weight: 600; color: #28a745;">85%</div>
+                                <div style="color: #666; font-size: 0.9em;">First Count Accuracy</div>
+                                <div style="color: #28a745; font-size: 0.8em; margin-top: 5px;">Target: >95%</div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                            <div>
+                                <h4 style="margin-bottom: 15px; color: #2c3e50;">📊 Variance Trends</h4>
+                                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; height: 200px; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6;">
+                                    <div style="text-align: center; color: #6c757d;">
+                                        <div style="font-size: 2em; margin-bottom: 10px;">📉</div>
+                                        <div style="font-size: 1em; font-weight: 600;">Variance Reduction Trend</div>
+                                        <div style="font-size: 0.8em; margin-top: 5px;">Q1: 3.2% → Q3: 2.1%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom: 15px; color: #2c3e50;">⚡ Productivity Metrics</h4>
+                                <div style="background: #f8f9fa; border-radius: 10px; padding: 20px; height: 200px; display: flex; align-items: center; justify-content: center; border: 2px dashed #dee2e6;">
+                                    <div style="text-align: center; color: #6c757d;">
+                                        <div style="font-size: 2em; margin-bottom: 10px;">⚡</div>
+                                        <div style="font-size: 1em; font-weight: 600;">Items per Hour</div>
+                                        <div style="font-size: 0.8em; margin-top: 5px;">Average: 45 items/hour</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ROI & Business Benefits with Stock Take -->
+        <div class="process-section">
+            <div class="section-header">
+                <span>💰</span>
+                <span>Enhanced ROI & Business Benefits with Stock Take</span>
+            </div>
+            <div class="section-content">
+                <div class="benefits-grid">
+                    <div class="benefit-card">
+                        <div class="benefit-icon">⚡</div>
+                        <h3>60% Faster Counting</h3>
+                        <p>Barcode scanning with mobile devices reduces stock take time from weeks to days with real-time progress tracking</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon stocktake-icon">🎯</div>
+                        <h3>99.5% Count Accuracy</h3>
+                        <p>Mandatory dual barcode scanning (location + item) eliminates manual errors and ensures precise inventory records</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">📊</div>
+                        <h3>Real-Time Visibility</h3>
+                        <p>Live count progress, instant variance detection, and immediate supervisor alerts for significant discrepancies</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon stocktake-icon">💼</div>
+                        <h3>Automated Adjustments</h3>
+                        <p>Seamless posting of stock adjustments to SQL Accounting with complete audit trails and financial impact analysis</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon">📱</div>
+                        <h3>Mobile Flexibility</h3>
+                        <p>Offline-capable mobile counting with multi-user coordination and automatic synchronization</p>
+                    </div>
+                    <div class="benefit-card">
+                        <div class="benefit-icon stocktake-icon">📈</div>
+                        <h3>Advanced Analytics</h3>
+                        <p>Comprehensive variance analysis, accuracy trends, and performance insights for continuous improvement</p>
+                    </div>
+                </div>
+
+                <div class="integration-flow" style="margin-top: 40px;">
+                    <div class="integration-title">
+                        <span>💰</span>
+                        <span>Stock Take ROI Timeline</span>
+                    </div>
+                    
+                    <div class="workflow-diagram">
+                        <div class="workflow-step">
+                            <div class="workflow-icon">📅</div>
+                            <div class="workflow-content">
+                                <h4>Month 1-2: Immediate Efficiency Gains</h4>
+                                <p>First stock take shows 60% time reduction. Staff quickly adapt to mobile scanning process. Initial accuracy improvements visible.</p>
+                                <div class="workflow-tags">
+                                    <span class="workflow-tag">Time Reduction</span>
+                                    <span class="workflow-tag">Quick Adoption</span>
+                                    <span class="workflow-tag">Initial Accuracy Gains</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="workflow-icon">📊</div>
+                            <div class="workflow-content">
+                                <h4>Month 3-6: Process Optimization</h4>
+                                <p>Variance patterns identified and addressed. Count accuracy improves to 99%+. Cycle counting implemented reducing full count frequency.</p>
+                                <div class="workflow-tags">
+                                    <span class="workflow-tag">Pattern Analysis</span>
+                                    <span class="workflow-tag">Accuracy Improvement</span>
+                                    <span class="workflow-tag">Cycle Count Implementation</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="workflow-step">
+                            <div class="workflow-icon">🎯</div>
+                            <div class="workflow-content">
+                                <h4>Month 7-12: Full ROI Achievement</h4>
+                                <p>Complete return on investment through reduced labor costs, improved accuracy, eliminated write-offs, and enhanced financial control.</p>
+                                <div class="workflow-tags">
+                                    <span class="workflow-tag">Full ROI</span>
+                                    <span class="workflow-tag">Cost Reduction</span>
+                                    <span class="workflow-tag">Financial Control</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Implementation Process with Stock Take -->
+        <div class="process-section">
+            <div class="section-header">
+                <span>🚀</span>
+                <span>Implementation & Training Process (Including Stock Take)</span>
+            </div>
+            <div class="section-content">
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📋</div>
+                        <div class="timeline-content">
+                            <h4>Phase 1: System Analysis & Design (Week 1-2)</h4>
+                            <p>Analyze current warehouse operations, stock take procedures, SQL accounting integration requirements, and design custom workflows including count scheduling and variance management processes.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Requirements Analysis</span>
+                                <span class="workflow-tag">Stock Take Planning</span>
+                                <span class="workflow-tag">Integration Design</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">⚙️</div>
+                        <div class="timeline-content">
+                            <h4>Phase 2: System Setup & Configuration (Week 3-4)</h4>
+                            <p>Install WMS system, configure stock take parameters, set up SQL accounting integration, create user accounts, configure warehouse locations, and establish count schedules.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Stock Take Configuration</span>
+                                <span class="workflow-tag stocktake-tag">Count Schedule Setup</span>
+                                <span class="workflow-tag stocktake-tag">Variance Rules</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">📱</div>
+                        <div class="timeline-content">
+                            <h4>Phase 3: Mobile Device & Barcode Setup (Week 5)</h4>
+                            <p>Configure mobile devices for stock take operations, install barcode scanners, set up location and item barcodes throughout the warehouse, and conduct hardware testing for counting scenarios.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Mobile Count Setup</span>
+                                <span class="workflow-tag">Barcode System</span>
+                                <span class="workflow-tag">Hardware Testing</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">🎓</div>
+                        <div class="timeline-content">
+                            <h4>Phase 4: Comprehensive Staff Training (Week 6-7)</h4>
+                            <p>Train warehouse staff on mobile stock take operations, supervisors on variance review and approval processes, administrators on count scheduling and reporting, and management on analytics interpretation.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Mobile Count Training</span>
+                                <span class="workflow-tag stocktake-tag">Supervisor Training</span>
+                                <span class="workflow-tag stocktake-tag">Analytics Training</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon">🧪</div>
+                        <div class="timeline-content">
+                            <h4>Phase 5: Pilot Testing (Week 8)</h4>
+                            <p>Conduct pilot stock take session, run parallel counting with existing methods, test all count types (full, zone, cycle), validate variance detection, and fine-tune configurations.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag">Pilot Count Session</span>
+                                <span class="workflow-tag">Parallel Testing</span>
+                                <span class="workflow-tag">Variance Validation</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <div class="timeline-icon stocktake-icon-bg">✅</div>
+                        <div class="timeline-content">
+                            <h4>Phase 6: Go-Live & Ongoing Support (Week 9+)</h4>
+                            <p>Full system implementation including first production stock take, ongoing support for count operations, performance monitoring and optimization, and continuous improvement based on analytics feedback.</p>
+                            <div class="workflow-tags">
+                                <span class="workflow-tag stocktake-tag">Production Counts</span>
+                                <span class="workflow-tag stocktake-tag">Performance Monitoring</span>
+                                <span class="workflow-tag stocktake-tag">Continuous Improvement</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Technical Architecture with Stock Take -->
+        <div class="process-section">
+            <div class="section-header">
+                <span>🏗️</span>
+                <span>Technical Architecture & Stock Take Infrastructure</span>
+            </div>
+            <div class="section-content">
+                <div class="data-flow">
+                    <div class="data-box">
+                        <h4>📱 Mobile Stock Take Layer</h4>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Native iOS/Android Apps</li>
+                            <li>Dual Barcode Scanner Integration</li>
+                            <li>Offline Counting Capability</li>
+                            <li>Real-time Variance Detection</li>
+                            <li>Multi-User Session Management</li>
+                            <li>Progress Tracking & Synchronization</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-arrow">⬇️⬆️</div>
+                    
+                    <div class="data-box">
+                        <h4>🌐 Stock Take Web Platform</h4>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Count Session Management</li>
+                            <li>Variance Review & Approval</li>
+                            <li>Analytics & Reporting Dashboard</li>
+                            <li>Count Scheduling & Planning</li>
+                            <li>User Performance Monitoring</li>
+                            <li>Advanced Configuration Tools</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="data-flow" style="margin-top: 30px;">
+                    <div class="data-box">
+                        <h4>⚙️ Stock Take Backend Services</h4>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Count Session Engine</li>
+                            <li>Variance Calculation Logic</li>
+                            <li>Multi-Count Type Support</li>
+                            <li>Approval Workflow Management</li>
+                            <li>Analytics & Reporting Engine</li>
+                            <li>Audit Trail & Compliance</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="data-arrow stocktake-arrow">⬌</div>
+                    
+                    <div class="data-box">
+                        <h4>💼 Enhanced SQL Integration</h4>
+                        <ul style="text-align: left; margin-top: 15px;">
+                            <li>Stock Adjustment Posting</li>
+                            <li>Variance Account Management</li>
+                            <li>Financial Impact Calculation</li>
+                            <li>Cost Center Allocation</li>
+                            <li>Automated Journal Entries</li>
+                            <li>Reconciliation & Validation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Call to Action -->
+        <div class="cta-section">
+            <h2 style="margin-bottom: 20px;">🎯 Ready to Transform Your Warehouse Operations with Advanced Stock Take?</h2>
+            <p style="font-size: 1.2em; margin-bottom: 30px; opacity: 0.9;">
+                Join hundreds of companies who have revolutionized their warehouse management and stock take processes with our comprehensive WMS solution.
+            </p>
+            
+            <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 30px; margin: 30px 0;">
+                <h3 style="margin-bottom: 20px;">🆕 Complete Stock Take Solution Features</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; text-align: left;">
+                    <div>
+                        <strong>📱 Mobile-First Counting</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">Real-time barcode scanning with offline capability and instant variance detection</span>
+                    </div>
+                    <div>
+                        <strong>🔄 Multiple Count Types</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">Full warehouse, zone-based, cycle counting, and ABC analysis with automated scheduling</span>
+                    </div>
+                    <div>
+                        <strong>📊 Advanced Analytics</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">Accuracy trends, variance analysis, performance monitoring, and continuous improvement insights</span>
+                    </div>
+                    <div>
+                        <strong>💰 Automated Integration</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">Seamless stock adjustment posting to SQL Accounting with complete financial impact analysis</span>
+                    </div>
+                    <div>
+                        <strong>🔒 Audit Compliance</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">Complete audit trails, regulatory compliance features, and detailed documentation</span>
+                    </div>
+                    <div>
+                        <strong>⚡ Rapid ROI</strong><br>
+                        <span style="opacity: 0.8; font-size: 0.9em;">60% faster counting, 99.5% accuracy, and eliminated manual errors for quick investment return</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 40px;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📧</div>
+                    <strong>Email:</strong><br>
+                    info@wms-solutions.com
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📞</div>
+                    <strong>Phone:</strong><br>
+                    +60 3-1234 5678
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">🌐</div>
+                    <strong>Website:</strong><br>
+                    www.wms-solutions.com
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2em; margin-bottom: 10px;">📍</div>
+                    <strong>Location:</strong><br>
+                    Kuala Lumpur, Malaysia
+                </div>
+            </div>
+            
+            <div style="margin-top: 40px; padding-top: 30px; border-top: 1px solid rgba(255,255,255,0.2);">
+                <h3 style="margin-bottom: 15px;">🏆 Why Choose Our Enhanced WMS with Stock Take?</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; text-align: left;">
+                    <div>
+                        <strong>✅ Proven Stock Take Excellence</strong><br>
+                        <span style="opacity: 0.8;">500+ successful implementations with 99.5% average accuracy rates</span>
+                    </div>
+                    <div>
+                        <strong>✅ Complete Integration</strong><br>
+                        <span style="opacity: 0.8;">Seamless connection with all major accounting software including automated adjustments</span>
+                    </div>
+                    <div>
+                        <strong>✅ Professional Implementation</strong><br>
+                        <span style="opacity: 0.8;">Comprehensive training, smooth transition, and ongoing stock take optimization support</span>
+                    </div>
+                    <div>
+                        <strong>✅ Rapid ROI with Stock Take</strong><br>
+                        <span style="opacity: 0.8;">Typical payback period: 4-8 months including stock take efficiency gains</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add smooth scrolling and interactive elements
+        document.addEventListener('DOMContentLoaded', function() {
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            // Add fade-in animation for process steps
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // Apply fade-in effect to process steps
+            document.querySelectorAll('.process-step, .timeline-item, .workflow-step').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(el);
+            });
+
+            // Add special highlighting for stock take elements
+            document.querySelectorAll('.stocktake-step, .stocktake-workflow').forEach(el => {
+                el.addEventListener('mouseenter', function() {
+                    this.style.background = 'linear-gradient(135deg, #f3e5f5, #e1bee7)';
+                    this.style.boxShadow = '0 20px 40px rgba(155, 89, 182, 0.3)';
+                });
+                el.addEventListener('mouseleave', function() {
+                    this.style.background = '';
+                    this.style.boxShadow = '';
+                });
+            });
+
+            // Add click animation to CTA buttons
+            document.querySelectorAll('.cta-button').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = '';
+                    }, 150);
+                });
+            });
+
+            // Animate progress indicators when visible
+            const progressElements = document.querySelectorAll('[style*="width:"]');
+            progressElements.forEach(el => {
+                if (el.parentElement.classList.contains('progress-bar') || 
+                    el.style.background && el.style.background.includes('gradient')) {
+                    observer.observe(el);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
