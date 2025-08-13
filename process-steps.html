@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WMS Process Steps Overview</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #333;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .header {
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      padding: 30px 20px;
+      border-radius: 16px;
+      text-align: center;
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(8px);
+      margin-bottom: 24px;
+    }
+    .header h1 { margin: 0 0 10px; font-size: 2rem; }
+    .actions { margin-top: 12px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* Button styles (kept consistent with index/process pages) */
+    .btn {
+      background: #3498db; color: white; border: none; padding: 10px 15px;
+      border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9em;
+      transition: all 0.3s ease;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(52,152,219,0.3); }
+    .btn-success { background: #27ae60; }
+    .btn-warning { background: #f39c12; }
+    .btn-purple { background: #9b59b6; }
+    .btn-secondary { background: #6c757d; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 10px 24px rgba(0,0,0,0.08);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .title { font-weight: 700; color: #2c3e50; display: flex; align-items: center; gap: 8px; }
+    .flow {
+      background: #f8f9fa; border: 1px solid #e9ecef; border-radius: 10px; padding: 12px; color: #2c3e50;
+      line-height: 1.6;
+    }
+    .flow b { color: #3498db; }
+    .hint { font-size: 0.85em; color: #6c757d; }
+    
+    /* Phone UI styles */
+    .phone-ui {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      overflow-x: auto;
+      padding: 4px 0;
+    }
+    .phone {
+      background: #2c3e50;
+      border-radius: 12px;
+      padding: 8px;
+      min-width: 140px;
+      flex-shrink: 0;
+    }
+    .phone-screen {
+      background: #fff;
+      border-radius: 8px;
+      padding: 8px;
+      min-height: 180px;
+      font-size: 0.7em;
+      position: relative;
+    }
+    .phone-header {
+      background: #3498db;
+      color: #fff;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 6px;
+      font-size: 0.8em;
+    }
+    .phone-content {
+      line-height: 1.3;
+    }
+    .phone-btn {
+      background: #27ae60;
+      color: #fff;
+      padding: 3px 6px;
+      border-radius: 4px;
+      font-size: 0.7em;
+      margin: 3px 0;
+      text-align: center;
+      font-weight: 600;
+    }
+    .phone-btn-warning {
+      background: #f39c12;
+    }
+    .phone-btn-secondary {
+      background: #6c757d;
+    }
+    .phone-list {
+      background: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 4px;
+      padding: 4px;
+      margin: 4px 0;
+      font-size: 0.65em;
+    }
+    .phone-input {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 3px 4px;
+      margin: 2px 0;
+      font-size: 0.7em;
+    }
+    .step-num {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      background: #e74c3c;
+      color: #fff;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.6em;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>WMS Process Steps Overview</h1>
+      <div>Quick, high-level flows for each key process</div>
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="window.location.href='index.html'">🏠 Back to Main Page</button>
+        <button class="btn btn-purple" onclick="window.location.href='process.html'">📋 Detailed Process Flow</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Stock Receive -->
+      <div class="card">
+        <div class="title">📥 Stock Receive</div>
+        <div class="flow">Main Menu → <b>Stock Receive</b> → Select Supplier → Select/Scan PO → Receive Items (scan + qty) → Verify & Resolve Exceptions → Save GRN</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Stock Receive</div>
+                <div class="phone-btn phone-btn-secondary">Picking</div>
+                <div class="phone-btn phone-btn-secondary">Transfer</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Select Supplier</div>
+              <div class="phone-content">
+                <div class="phone-input" placeholder="Search supplier">🔎 Search...</div>
+                <div class="phone-list">ABC Trading</div>
+                <div class="phone-list">Best Supply Sdn Bhd</div>
+                <div class="phone-list">Global Parts</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Scan / Select PO</div>
+              <div class="phone-content">
+                <div class="phone-input">📷 Scan barcode...</div>
+                <div class="phone-list">PO-000231</div>
+                <div class="phone-list">PO-000232</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">4</div>
+              <div class="phone-header">Receive Items</div>
+              <div class="phone-content">
+                <div class="phone-list">ITEM-001 — Qty 10</div>
+                <div class="phone-list">ITEM-002 — Qty 5</div>
+                <div class="phone-btn">Save Line</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">5</div>
+              <div class="phone-header">Review & Save GRN</div>
+              <div class="phone-content">
+                <div class="phone-list">Discrepancy: ITEM-003 Missing</div>
+                <div class="phone-btn phone-btn-warning">Resolve</div>
+                <div class="phone-btn">Save GRN</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: GRN created and inventory updated to receiving/putaway locations.</div>
+      </div>
+
+      <!-- Picking List -->
+      <div class="card">
+        <div class="title">📃 Picking List</div>
+        <div class="flow">Main Menu → <b>Picking List</b> → Select Sales Order(s) → Generate Picks → Guided Picking (scan) → Pack → Confirm Picking</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Picking List</div>
+                <div class="phone-btn phone-btn-secondary">Stock Receive</div>
+                <div class="phone-btn phone-btn-secondary">Reports</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Select SO</div>
+              <div class="phone-content">
+                <div class="phone-list">SO-10231</div>
+                <div class="phone-list">SO-10232</div>
+                <div class="phone-btn">Generate Picks</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Guided Picking</div>
+              <div class="phone-content">
+                <div class="phone-list">A1-01-01 → ITEM-001</div>
+                <div class="phone-input">📷 Scan item...</div>
+                <div class="phone-btn">Confirm</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">4</div>
+              <div class="phone-header">Pack & Confirm</div>
+              <div class="phone-content">
+                <div class="phone-list">Box #1 — 12 items</div>
+                <div class="phone-btn">Confirm Picking</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: Picks completed and ready for packing/shipping.</div>
+      </div>
+
+      <!-- Stock In -->
+      <div class="card">
+        <div class="title">📦 Stock In</div>
+        <div class="flow">Main Menu → <b>Stock In</b> → Select Source (Receiving/Return) → Scan Items → Putaway to Location → Confirm</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Stock In</div>
+                <div class="phone-btn phone-btn-secondary">Transfer</div>
+                <div class="phone-btn phone-btn-secondary">Stock Take</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Select Source</div>
+              <div class="phone-content">
+                <div class="phone-list">Receiving</div>
+                <div class="phone-list">Customer Return</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Scan & Putaway</div>
+              <div class="phone-content">
+                <div class="phone-input">📷 Scan item...</div>
+                <div class="phone-list">ITEM-001 → A1-01-01</div>
+                <div class="phone-btn">Confirm</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: Items moved into storage locations with accurate location assignment.</div>
+      </div>
+
+      <!-- Stock Out -->
+      <div class="card">
+        <div class="title">📤 Stock Out</div>
+        <div class="flow">Main Menu → <b>Stock Out</b> → Select DO/SO → Pick → Pack → Ship → Post DO / Update Inventory</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Stock Out</div>
+                <div class="phone-btn phone-btn-secondary">Reports</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Select Order</div>
+              <div class="phone-content">
+                <div class="phone-list">DO-55021</div>
+                <div class="phone-list">SO-10311</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Pick, Pack & Ship</div>
+              <div class="phone-content">
+                <div class="phone-list">Pick completed</div>
+                <div class="phone-btn">Post DO</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: Stock decreased and delivery order posted.</div>
+      </div>
+
+      <!-- Transfer -->
+      <div class="card">
+        <div class="title">🔁 Transfer</div>
+        <div class="flow">Main Menu → <b>Transfer</b> → From Location → To Location → Scan Items → Confirm Transfer</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Transfer</div>
+                <div class="phone-btn phone-btn-secondary">Stock In</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">From → To</div>
+              <div class="phone-content">
+                <div class="phone-list">From: A1-01-01</div>
+                <div class="phone-list">To: B2-02-03</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Scan & Confirm</div>
+              <div class="phone-content">
+                <div class="phone-input">📷 Scan item...</div>
+                <div class="phone-btn">Confirm Transfer</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: Items moved between locations with audit trail.</div>
+      </div>
+
+      <!-- Stock Take -->
+      <div class="card">
+        <div class="title">📊 Stock Take</div>
+        <div class="flow">Main Menu → <b>Stock Take</b> → Choose Mode (Full / Zone / Cycle) → Scan Count → Variance Review → Approve Adjustments</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Stock Take</div>
+                <div class="phone-btn phone-btn-secondary">Reports</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Choose Mode</div>
+              <div class="phone-content">
+                <div class="phone-list">Full Count</div>
+                <div class="phone-list">Zone Count</div>
+                <div class="phone-list">Cycle Count</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">Scan & Review</div>
+              <div class="phone-content">
+                <div class="phone-input">📷 Scan item...</div>
+                <div class="phone-list">ITEM-002 → Count 12 (Sys 10)</div>
+                <div class="phone-btn phone-btn-warning">Variance</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">4</div>
+              <div class="phone-header">Approve</div>
+              <div class="phone-content">
+                <div class="phone-btn">Approve Adjustments</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Outcome: Inventory accuracy improved; adjustments posted with approvals.</div>
+      </div>
+
+      <!-- Reports -->
+      <div class="card">
+        <div class="title">📈 Reports</div>
+        <div class="flow">Main Menu → <b>Reports</b> → Select Report → Set Filters → View → Export (CSV / PDF)</div>
+        <div class="phone-ui">
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">1</div>
+              <div class="phone-header">Main Menu</div>
+              <div class="phone-content">
+                <div class="phone-btn">Reports</div>
+                <div class="phone-btn phone-btn-secondary">Picking</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">2</div>
+              <div class="phone-header">Select Report</div>
+              <div class="phone-content">
+                <div class="phone-list">GRN Summary</div>
+                <div class="phone-list">Picking Productivity</div>
+                <div class="phone-list">Stock Ledger</div>
+              </div>
+            </div>
+          </div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="step-num">3</div>
+              <div class="phone-header">View & Export</div>
+              <div class="phone-content">
+                <div class="phone-list">Filters: Date, Item, Location</div>
+                <div class="phone-btn">Export CSV</div>
+                <div class="phone-btn phone-btn-warning">Export PDF</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="hint">Examples: GRN Summary, Picking Productivity, Stock Ledger, Variance Report, Transfer History.</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
